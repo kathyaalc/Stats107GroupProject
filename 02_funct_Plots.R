@@ -93,3 +93,64 @@ plot_sex_difference <- function(diff_data, title) {
     theme_minimal(base_size = 11) +
     theme(legend.position = "top")
 }
+
+# ---------------------------------------------------------------------------
+# plot_or_forest()
+# Forest plot of female:male odds ratios (log scale) with 95% CIs.
+# Input : sex_tests (output of compare_sex()), title. Output: ggplot object
+# ---------------------------------------------------------------------------
+plot_or_forest <- function(sex_tests, title) {
+  ggplot(sex_tests, aes(x = or, y = outcome, color = age_group)) +
+    geom_vline(xintercept = 1, linetype = "dashed") +
+    geom_pointrange(aes(xmin = or_low, xmax = or_high),
+                    position = position_dodge(width = 0.5)) +
+    scale_x_log10(breaks = c(0.5, 1, 2, 3, 4)) +
+    scale_color_manual(values = c("Adolescents (12-17)" = "#756BB1",
+                                  "Adults (18+)" = "#31A354")) +
+    scale_y_discrete(labels = scales::label_wrap(18)) +
+    labs(title = title,
+         x = "Female:male odds ratio (log scale; 1 = no difference)",
+         y = NULL, color = NULL,
+         caption = "95% CIs computed by the authors from published CIs (logit scale).") +
+    theme_minimal(base_size = 10) +
+    theme(legend.position = "top")
+}
+
+# ---------------------------------------------------------------------------
+# plot_suicidality()
+# Grouped bars of suicidality prevalence among females by SUD/MDE status.
+# Input : data with age_group, status, outcome, percentage, ci_low, ci_high
+# ---------------------------------------------------------------------------
+plot_suicidality <- function(data, title) {
+  status_colors <- c("SUD but not MDE" = "#74C476",
+                     "MDE but not SUD" = "#6BAED6",
+                     "Co-occurring SUD and MDE" = "#08519C")
+  ggplot(data, aes(x = outcome, y = percentage, fill = status)) +
+    geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+    geom_errorbar(aes(ymin = ci_low, ymax = ci_high),
+                  position = position_dodge(width = 0.8), width = 0.2) +
+    facet_wrap(~ age_group) +
+    scale_fill_manual(values = status_colors) +
+    scale_x_discrete(labels = scales::label_wrap(12)) +
+    labs(title = title, x = NULL, y = "Percent in the past year (%)", fill = NULL,
+         caption = "Source: SAMHSA NSDUH 2022-2024 (Appendix Table 5). Bars show published 95% CIs.") +
+    theme_minimal(base_size = 10) +
+    theme(legend.position = "top")
+}
+
+# ---------------------------------------------------------------------------
+# plot_fpl()
+# Co-occurring SUD and MDE among females by income (federal poverty level).
+# Input : data with age_group, fpl, percentage, ci_low, ci_high
+# ---------------------------------------------------------------------------
+plot_fpl <- function(data, title) {
+  ggplot(data, aes(x = fpl, y = percentage, group = 1)) +
+    geom_line(color = "grey50") +
+    geom_pointrange(aes(ymin = ci_low, ymax = ci_high), color = "#08519C") +
+    facet_wrap(~ age_group) +
+    scale_x_discrete(labels = scales::label_wrap(8)) +
+    labs(title = title, x = "Household income (% of federal poverty level)",
+         y = "Co-occurring SUD and MDE (%)",
+         caption = "Source: SAMHSA NSDUH 2022-2024 (Appendix Tables 2-3). Bars show published 95% CIs.") +
+    theme_minimal(base_size = 10)
+}
