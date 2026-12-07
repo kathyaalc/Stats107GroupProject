@@ -1,0 +1,56 @@
+---
+title: "21 - Data Processing"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+source("00_requirements.R")
+source("01_funct_Inference.R")
+load("12_DataSaving.RData")
+```
+
+Here we create the new variables used in the analysis: standard errors on the
+log-odds scale (recovered from the published 95% CIs), odds ratios, test
+statistics, and overlap measures. Every confidence interval and p-value in the
+final report comes from these objects.
+
+## 1. Female vs. male comparisons and sex x age interaction
+
+```{r sex-tests}
+sex_tests <- compare_sex(sex_data)
+interaction_tests <- interaction_test(sex_tests)
+sex_tests %>% select(age_group, outcome, or, or_low, or_high, z, p_holm) %>% kable(digits = 3)
+interaction_tests %>% select(outcome, ratio_of_or, ratio_low, ratio_high, z, p_holm) %>% kable(digits = 3)
+```
+
+## 2. Sensitivity of the conclusions to rounding
+
+```{r rounding}
+rounding_check <- rounding_sensitivity(sex_data, n_sim = 10000, seed = 107)
+rounding_check %>% kable(digits = 3)
+```
+
+## 3. Overlap of SUD and MDE
+
+```{r comorbidity}
+comorbidity <- comorbidity_metrics(sex_data)
+comorbidity %>% kable(digits = 2)
+```
+
+## 4. Within-female comparisons and income trend
+
+```{r female-tests}
+status_tests <- compare_to_cooccurring(suicide_data)
+trend_results <- trend_test(fpl_data)
+status_tests %>% select(age_group, outcome, status, or, or_low, or_high, p_holm) %>% kable(digits = 3)
+trend_results %>% kable(digits = 3)
+```
+
+## 5. Save the processed environment
+
+```{r save}
+save(sex_data, suicide_data, fpl_data, sex_tests, interaction_tests,
+     rounding_check, comorbidity, status_tests, trend_results,
+     file = "22_DataSaving.RData")
+```
