@@ -151,7 +151,7 @@ Using the patterns shown in the data we may implement more help within instituti
 
 - Jacob Kim: [Visualization, data processing, executive summary]
 - Kaitlynn Kong: [Title, abstract, data, group planning ]
-- Kathya Alcauter: [Analysis, Readme files, data, abstract ]
+- Kathya Alcauter: [Analysis, Readme files, data, abstract, github ]
 
 ## Link to Repository
 
