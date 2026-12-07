@@ -1,0 +1,158 @@
+---
+title: "Sex Differences in Substance Use Disorder and Major Depressive Episode Across Age Groups in the United States"
+author: "Jacob Kim, Kaitlynn Kong, Kathya Alcauter"
+date: "December 6, 2026"
+output:
+  pdf_document:
+    number_sections: false
+    latex_engine: xelatex
+fontsize: 11pt
+geometry: margin=1in
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
+                      fig.align = "center", out.width = "95%")
+source("00_requirements.R")
+source("01_funct_Inference.R")
+source("02_funct_Plots.R")
+load("22_DataSaving.RData")   # created by 11_DataCleaning.Rmd and 21_DataProcessing.Rmd
+fmt_p <- function(p) ifelse(p < 0.001, "<0.001", sprintf("%.3f", p))
+fmt_ci <- function(x, lo, hi, d = 2) sprintf(paste0("%.", d, "f (%.", d, "f-%.", d, "f)"), x, lo, hi)
+```
+
+## Abstract
+For our project, we will deep dive into substance disorder rates differing among different demographics. Our data will be focused specifically on the difference between male and females in the United States, and examine which group has the higher probability than the other. Using data from the Substance Abuse and Mental Health Services Administration (SAMHS), we are able to extract and compare patterns that will conclude us to the leading difference between the groups, age. The data showed that adult females had lower substance use disorder odds than adult males, while adolescent females had higher substance use disorder odds than adolescent males. This suggests specialized care should be put forward for adult males or adolescent females when looking for/treating substance abuse.
+
+## Introduction
+
+A substance use disorder (SUD) is a pattern of alcohol or drug use that causes health problems, disability, or failure to meet responsibilities at work, school, or home. A major depressive episode (MDE) is a period of at least two weeks of depressed mood or lost interest together with other symptoms such as problems with sleep, energy, or concentration. Both are common in the United States and often occur together, and are the main focus of our project.
+
+Our project began with the hypothesis that males are more likely than females to have a SUD. Our first look at published data showed that this is only part of the story; the direction of the sex difference seemed to additionally depend on age. The central question of this report is therefore: **does the difference between males and females in past-year with a SUD, MDE, and co-occurring SUD and MDE depend on age group, and how large is it?** We also ask what co-occurring SUD and MDE adds for females in terms of suicidal thoughts and behaviors, and whether co-occurrence varies with household income.
+
+This is a hypothesis-testing project, not a prediction project. Answers may help health organizations, clinicians, and prevention programs decide which groups need screening for substance use, for depression, or for both. NSDUH records respondents' *sex* (male or female), so we use "sex" rather than "gender" in the rest of the report.
+
+## Executive Summary
+
+- **Data and method.** We built three data sets from the SAMHSA NSDUH 2022-2024 short report and computed our own standard errors, odds ratios, confidence intervals, and p-values (Holm-adjusted) from the published confidence intervals.
+- **SUD depends on age.** Adult males had higher SUD prevalence than adult females (21.4% vs. 14.6%; female:male odds ratio 0.63, 95% CI 0.60-0.66), but adolescent females had higher prevalence than adolescent males (9.9% vs. 6.8%; odds ratio 1.51, 95% CI 1.36-1.67). The sex-by-age interaction was strong (ratio of odds ratios 2.40, 95% CI 2.14-2.69).
+- **MDE and co-occurrence are higher for females.** Females had higher odds of MDE in both age groups (odds ratios 3.23 for adolescents and 1.63 for adults) and of co-occurring SUD and MDE (2.78 and 1.16). All differences remain significant after Holm adjustment and after accounting for rounding of the published values.
+- **Co-occurrence signals severity.** Among females, those with both SUD and MDE had roughly 1.9 to 3.0 times the odds of suicidal thoughts, plans, or attempts compared with those with MDE only.
+- **Limits.** The data are aggregate, self-reported, and unadjusted for other variables, so the findings are associations, not causal effects.
+
+## Data
+
+**Source.** We used estimates from the SAMHSA Center for Behavioral Health Statistics and Quality, *NSDUH Short Report: Substance Use Disorder and Major Depressive Episode among Females* (Vol. 1, No. 2, March 2026), available through the NSDUH pages at https://www.samhsa.gov/data/. The report pools the 2022, 2023, and 2024 National Surveys on Drug Use and Health and presents annual averages for the non institutionalized, civilian U.S. population aged 12 or older. NSDUH is a household survey with a complex sampling design; estimates are weighted. SUD is defined with DSM-5 criteria for alcohol or drug use disorder in the past 12 months. MDE is defined as in DSM-5 (see Introduction), and the report warns that some depression questions differ between adolescents and adults, so MDE levels should not be compared across age groups.
+
+**What we have.** The short report publishes aggregate tables, not respondent-level records. We transcribed three tables by hand into CSV files (stored in the repository's `data/` folder):
+
+```{r data-sets}
+tibble(`Data set` = c("Table 1: SUD, MDE, co-occurring by sex and age",
+                      "Table 5: suicidality among females by SUD/MDE status",
+                      "Tables 2-3: co-occurring SUD and MDE among females by income"),
+       Rows = c(nrow(sex_data), nrow(suicide_data), nrow(fpl_data)),
+       Variables = c(ncol(sex_data), ncol(suicide_data), ncol(fpl_data))) %>%
+  kable(booktabs = TRUE, caption = "Data sets used in the analysis")
+```
+
+Each row is one estimate: an age group, a sex or SUD/MDE status, an outcome, the estimated number of people (thousands), the percentage, and its published 95% confidence interval. The number of survey respondents behind each estimate is not published in the short report, so we do not report a respondent-level sample size; this is a limitation (see Conclusions).
+
+**Cleaning and checks.** We (1) transcribed the values and converted age group, sex, status, outcome, and income category to ordered factors; (2) checked for missing values (none) and that each estimate lies within its own confidence interval (all do); (3) dropped nothing; and (4) checked internal consistency by dividing each count by its percentage to get the implied population size. For adults the implied sizes agree across outcomes within rounding. For adolescents they differ by about 2-4% beyond what rounding explains, which suggests that outcomes use slightly different analysis populations; the report does not explain this, so we kept the published values and mention the issue as a limitation.
+
+## Visualization
+
+```{r fig1, fig.height = 3.8, fig.cap = "Past-year prevalence of SUD, MDE, and co-occurring SUD and MDE by sex and age group, with published 95% confidence intervals. Source: NSDUH 2022-2024."}
+plot_sex_comparison(sex_data, "Past-year SUD and MDE by sex")
+```
+
+Figure 1 shows the pattern that shaped our hypothesis. Among adults, males are more likely to have an SUD (21.4% vs. 14.6%), as originally expected. Among adolescents the order is reversed (9.9% for females vs. 6.8% for males). MDE is higher for females in both age groups, with the largest gap among adolescents (26.0% vs. 9.8%). These plots suggest an interaction between sex and age, which is why our analysis tests the interaction directly and not only the male-female difference within each age group.
+
+```{r table-prev}
+sex_tests %>%
+  transmute(`Age group` = age_group, Outcome = outcome,
+            `Male (%)` = percentage_Male, `Female (%)` = percentage_Female,
+            `Diff F-M (pp)` = percentage_Female - percentage_Male,
+            `Ratio F/M` = percentage_Female / percentage_Male) %>%
+  kable(booktabs = TRUE, digits = c(0, 0, 1, 1, 1, 2),
+        caption = "Past-year prevalence by sex (NSDUH 2022-2024)")
+```
+
+SUD and MDE overlap. Table 2 shows how often the two conditions occur together. Among adolescent females, about half of those with an SUD also had an MDE (51.5%), versus 27.9% for adolescent males. Among adult males, nearly half of those with an MDE also had an SUD (48.5%), versus 35.9% for adult females. The "lift" column is the observed co-occurrence divided by what we would expect if SUD and MDE were independent; every value is above 1.9, so the two conditions occur together much more often than chance would suggest. These overlap measures are descriptive point estimates, because their confidence intervals would require covariances that are not published.
+
+```{r table-comorb}
+comorbidity %>%
+  transmute(`Age group` = age_group, Sex = sex,
+            `P(MDE | SUD) %` = p_mde_given_sud,
+            `P(SUD | MDE) %` = p_sud_given_mde,
+            `Lift` = lift) %>%
+  kable(booktabs = TRUE, digits = c(0, 0, 1, 1, 2),
+        caption = "Overlap of SUD and MDE (descriptive)")
+```
+
+## Analysis
+
+**Methods.** The short report gives 95% confidence intervals but no standard errors or tests for most comparisons we care about, so we computed them ourselves. For each estimate we converted the published interval to a standard error on the log-odds scale, SE = (logit(upper) - logit(lower)) / (2 x 1.96). For each age group and outcome we then compared females with males using the difference in log-odds: the odds ratio (OR) is its exponential, and the z-statistic is the difference divided by the combined standard error. We used the Holm method to control the false positive rate across the six tests. To test whether the sex difference depends on age, we compared the log odds ratios of adolescents and adults (a sex-by-age interaction, reported as a ratio of odds ratios). Among females, we compared co-occurring SUD and MDE with each single condition in the same way (12 comparisons, Holm-adjusted), and we tested for an income trend with an inverse-variance weighted regression of the log-odds on income category.
+
+**Assumptions and checks.** The method assumes that (1) published intervals are approximately normal on the log-odds scale, (2) the two groups being compared are independent, and (3) rounding of published values does not change conclusions. Male and female respondents come from the same survey design, so their estimates could be slightly positively correlated; ignoring this makes our standard errors slightly too large, i.e., our tests are conservative. To check assumption (3) we ran a Monte Carlo simulation (10,000 draws per comparison) that redrew every percentage and interval limit within its rounding range of plus or minus 0.05. In every simulation and for every comparison, the difference remained significant at the 5% level (the smallest |z| at the 2.5% quantile was 3.0, for adult co-occurring SUD and MDE), and the 95% range of the simulated odds ratios was narrow (for adult SUD, 0.62 to 0.63). In `41_Analysis.Rmd` we also confirmed that a simple percentage-scale z-test leads to the same conclusions, so the choice of scale does not drive our results.
+
+```{r table-tests}
+sex_tests %>%
+  transmute(`Age group` = age_group, Outcome = outcome,
+            `Female:male OR (95% CI)` = fmt_ci(or, or_low, or_high),
+            z = z, `Holm p` = fmt_p(p_holm)) %>%
+  kable(booktabs = TRUE, digits = 1, align = c("l", "l", "l", "r", "r"),
+        caption = "Female vs. male odds ratios (computed from published CIs)")
+```
+
+**Sex differences within each age group.** Table 3 and Figure 2 show that all six differences are statistically significant after Holm adjustment (all adjusted p < 0.001). Adult females had about 37% lower odds of SUD than adult males (OR 0.63), while adolescent females had about 51% higher odds than adolescent males (OR 1.51). Females had higher odds of MDE in both age groups (OR 3.23 among adolescents, 1.63 among adults) and of co-occurring SUD and MDE (OR 2.78 and 1.16). The adult co-occurring difference is small in absolute terms (3.7% vs. 3.2%) but statistically clear because the adult samples are large.
+
+```{r fig2, fig.height = 3.3, fig.cap = "Female:male odds ratios (log scale) with 95% confidence intervals. Values above 1 mean higher odds for females."}
+plot_or_forest(sex_tests, "Female:male odds ratios by outcome and age group")
+```
+
+**Does the sex difference depend on age?** Yes. The female:male odds ratio among adolescents was `r sprintf("%.2f", interaction_tests$ratio_of_or[interaction_tests$outcome == "SUD"])` times that among adults for SUD (95% CI `r sprintf("%.2f-%.2f", interaction_tests$ratio_low[interaction_tests$outcome == "SUD"], interaction_tests$ratio_high[interaction_tests$outcome == "SUD"])`), 1.99 for MDE (1.78-2.22), and 2.39 for co-occurring SUD and MDE (1.95-2.92); all Holm-adjusted p-values are below 0.001. The SUD result is the cleanest, because SUD is measured the same way at all ages. For MDE and co-occurrence, the report cautions that adolescent and adult depression questions differ, so the interaction there could partly reflect measurement differences.
+
+**Suicidality among females.** Figure 3 and Table 4 compare females with co-occurring SUD and MDE with females who have only one condition.
+
+```{r fig3, fig.height = 3.8, fig.cap = "Past-year suicidality among females by SUD/MDE status, with published 95% confidence intervals."}
+plot_suicidality(suicide_data, "Suicidality among females by SUD/MDE status")
+```
+
+```{r table-suicide}
+status_tests %>%
+  filter(status == "MDE but not SUD") %>%
+  transmute(`Age group` = age_group, Outcome = outcome,
+            `Co-occurring (%)` = pct_co, `MDE only (%)` = pct_other,
+            `OR (95% CI)` = fmt_ci(or, or_low, or_high), `Holm p` = fmt_p(p_holm)) %>%
+  kable(booktabs = TRUE, digits = 1, caption = "Co-occurring SUD and MDE vs. MDE only (females)")
+```
+
+Compared with MDE alone, co-occurring SUD and MDE was associated with about 1.9 to 3.0 times the odds of each outcome (all adjusted p < 0.001); the strongest contrast was for attempted suicide among adolescents (OR 2.98, 95% CI 2.30-3.86). Compared with SUD alone, the odds were much larger (ORs from 2.95 to 7.45). Because SUD and MDE are only measured over the past year and not at the same moment, this is an association and does not show which condition comes first.
+
+**Income.** Figure 4 shows co-occurring SUD and MDE by household income among females.
+
+```{r fig4, fig.height = 3.2, fig.cap = "Co-occurring SUD and MDE among females by household income (percent of the federal poverty level)."}
+plot_fpl(fpl_data, "Co-occurring SUD and MDE among females by income")
+```
+
+Among adult females the odds fell by about 20% per higher income category (OR per step 0.80, 95% CI 0.77-0.84, p < 0.001), but the decline is not linear (lack-of-linearity p = 0.005): the 300% or more group is clearly lower than the rest, while the middle two categories are identical. Among adolescent females there was no consistent income trend (OR per step 1.05, 95% CI 0.97-1.14, p = 0.19).
+
+## Conclusions
+
+Our original hypothesis was that males are more likely to have an SUD than females, after further analysis of the data, our hypothesis holds for adults but not adolescents. Adult females had lower SUD odds than adult males, while adolescent females had higher SUD odds than adolescent males, and the sex-by-age interaction is large and statistically clear. Females had higher odds of MDE and of co-occurring SUD and MDE in both age groups, with the largest gaps among adolescents. Within females, co-occurring SUD and MDE marks a group with much higher odds of suicidal thoughts, plans, and attempts, and among adult females it is more common at lower household income. These findings suggest that prevention and screening should be tailored by age and sex, and that adolescent females deserve particular attention.
+
+**Limitations.** (1) We analyzed published aggregate estimates, not respondent-level data. Our confidence intervals and tests are our own calculations, but they inherit the survey's weighting and design effects through the published intervals, additionally we could not model several variables at once or adjust for age within groups, race/ethnicity, income, or insurance. (2) The number of respondents is not published in the short report. (3) The data are self-reported, are not clinical diagnoses, and exclude people who are homeless and not in shelters or in institutions, which may pose as a confounding variable. (4) Adolescent and adult MDE questions differ, whcih could impact the way respondents answered (5) Implied population sizes for adolescents are not perfectly consistent across outcomes. (6) Our original proposal also mentioned opioid use, but the short report only covers SUD in general, so we did not analyze opioids specifically. While these all pose as limitations to our own hypothesis, the data shows its own pattern in differences between men and women depending on age.
+
+**Future work.** The next step is to download the NSDUH 2022-2024 public-use microdata from SAMHDA and fit a survey-weighted logistic regression of SUD and MDE on sex, age group, and their interaction, using the R `survey` package, with race/ethnicity, income, and insurance as adjustment variables and opioid use as an additional outcome. This would replace our CI-derived standard errors with design-based ones and allow model-fit checks that aggregate data cannot support. 
+
+Using the patterns shown in the data we may implement more help within institutions when it comes to these specific demographics. Special attention in crisis centers, 
+
+## Summary of Contributions
+
+- Jacob Kim: [Visualization, data processing, executive summary]
+- Kaitlynn Kong: [Title, abstract, data, group planning ]
+- Kathya Alcauter: [Analysis, Readme files, data, abstract ]
+
+## Link to Repository
+
+https://github.com/kathyaalc/Stats107GroupProject.git
