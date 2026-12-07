@@ -1,0 +1,19 @@
+age_group,status,outcome,number_thousands,percentage,ci_low,ci_high
+Adolescent females (12-17),SUD but not MDE,Serious thoughts of suicide,127,22.2,18.3,26.7
+Adolescent females (12-17),SUD but not MDE,Made a suicide plan,71,12.5,9.8,15.9
+Adolescent females (12-17),SUD but not MDE,Attempted suicide,61,10.6,8.1,13.8
+Adolescent females (12-17),MDE but not SUD,Serious thoughts of suicide,1084,42.9,40.6,45.2
+Adolescent females (12-17),MDE but not SUD,Made a suicide plan,519,20.5,18.7,22.5
+Adolescent females (12-17),MDE but not SUD,Attempted suicide,265,10.5,9.2,11.9
+Adolescent females (12-17),Co-occurring SUD and MDE,Serious thoughts of suicide,366,59.1,54.3,63.7
+Adolescent females (12-17),Co-occurring SUD and MDE,Made a suicide plan,246,39.7,34.9,44.6
+Adolescent females (12-17),Co-occurring SUD and MDE,Attempted suicide,161,25.9,22.0,30.3
+Adult females (18+),SUD but not MDE,Serious thoughts of suicide,1100,7.6,6.9,8.4
+Adult females (18+),SUD but not MDE,Made a suicide plan,324,2.2,1.8,2.7
+Adult females (18+),SUD but not MDE,Attempted suicide,178,1.2,0.9,1.7
+Adult females (18+),MDE but not SUD,Serious thoughts of suicide,2070,23.9,22.3,25.7
+Adult females (18+),MDE but not SUD,Made a suicide plan,600,6.9,6.0,8.0
+Adult females (18+),MDE but not SUD,Attempted suicide,203,2.4,1.8,3.1
+Adult females (18+),Co-occurring SUD and MDE,Serious thoughts of suicide,1890,38.0,35.7,40.5
+Adult females (18+),Co-occurring SUD and MDE,Made a suicide plan,709,14.3,12.7,15.9
+Adult females (18+),Co-occurring SUD and MDE,Attempted suicide,293,5.9,4.9,7.1

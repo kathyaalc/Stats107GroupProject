@@ -1,0 +1,9 @@
+age_group,fpl,fpl_order,number_thousands,percentage,ci_low,ci_high
+Adolescent females (12-17),Less than 100%,1,108,4.0,3.3,4.9
+Adolescent females (12-17),100%-199%,2,151,5.8,4.8,7.0
+Adolescent females (12-17),200%-299%,3,104,5.8,4.7,7.1
+Adolescent females (12-17),300% or more,4,257,5.1,4.5,5.9
+Adult females (18+),Less than 100%,1,1163,5.3,4.8,5.9
+Adult females (18+),100%-199%,2,1173,4.3,3.9,4.8
+Adult females (18+),200%-299%,3,903,4.3,3.8,4.8
+Adult females (18+),300% or more,4,1728,2.8,2.6,3.0
