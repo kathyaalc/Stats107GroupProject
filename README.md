@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35955568/README.md)
 # STAT 107 Final Project: Sex Differences in SUD and MDE Across Age Groups
 
 Team: Jacob Kim, Kaitlynn Kong, Kathya Alcauter
