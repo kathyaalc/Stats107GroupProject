@@ -145,8 +145,6 @@ Our original hypothesis was that males are more likely to have an SUD than femal
 
 **Future work.** The next step is to download the NSDUH 2022-2024 public-use microdata from SAMHDA and fit a survey-weighted logistic regression of SUD and MDE on sex, age group, and their interaction, using the R `survey` package, with race/ethnicity, income, and insurance as adjustment variables and opioid use as an additional outcome. This would replace our CI-derived standard errors with design-based ones and allow model-fit checks that aggregate data cannot support. 
 
-Using the patterns shown in the data we may implement more help within institutions when it comes to these specific demographics. Special attention in crisis centers, 
-
 ## Summary of Contributions
 
 - Jacob Kim: [Visualization, data processing, executive summary]
