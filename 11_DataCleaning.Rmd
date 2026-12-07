@@ -1,0 +1,83 @@
+---
+title: "11 - Data Cleaning"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+source("00_requirements.R")
+source("01_funct_Inference.R")
+```
+
+## 1. Where the data come from
+
+All numbers were transcribed by hand from the appendix tables of the SAMHSA
+*NSDUH Short Report: Substance Use Disorder and Major Depressive Episode among
+Females* (Vol. 1, No. 2, March 2026), which pools the 2022, 2023 and 2024
+National Surveys on Drug Use and Health (annual averages). Each CSV in `data/`
+stores one appendix table:
+
+| File | Report table | Content |
+|---|---|---|
+| `nsduh_table1_sex.csv` | Table 1 | SUD, MDE, co-occurring by sex and age group |
+| `nsduh_table5_suicidality.csv` | Table 5 | Suicidality among females by SUD/MDE status |
+| `nsduh_table23_fpl.csv` | Tables 2 and 3 | Co-occurring SUD and MDE among females by income |
+
+## 2. Load and recode
+
+```{r load}
+sex_data <- read_csv("data/nsduh_table1_sex.csv") %>%
+  mutate(sex = factor(sex, levels = c("Male", "Female")),
+         age_group = factor(age_group, levels = c("Adolescents (12-17)", "Adults (18+)")),
+         outcome = factor(outcome, levels = c("SUD", "MDE", "Co-occurring SUD and MDE")))
+
+status_levels <- c("SUD but not MDE", "MDE but not SUD", "Co-occurring SUD and MDE")
+suicide_data <- read_csv("data/nsduh_table5_suicidality.csv") %>%
+  mutate(age_group = factor(age_group, levels = c("Adolescent females (12-17)", "Adult females (18+)")),
+         status = factor(status, levels = status_levels),
+         outcome = factor(outcome, levels = c("Serious thoughts of suicide",
+                                              "Made a suicide plan", "Attempted suicide")))
+
+fpl_levels <- c("Less than 100%", "100%-199%", "200%-299%", "300% or more")
+fpl_data <- read_csv("data/nsduh_table23_fpl.csv") %>%
+  mutate(age_group = factor(age_group, levels = c("Adolescent females (12-17)", "Adult females (18+)")),
+         fpl = factor(fpl, levels = fpl_levels))
+
+c(sex_rows = nrow(sex_data), sex_cols = ncol(sex_data),
+  suicide_rows = nrow(suicide_data), fpl_rows = nrow(fpl_data))
+```
+
+## 3. Validation checks
+
+Missing values, estimates outside their own confidence interval, and
+non-positive counts would indicate transcription errors.
+
+```{r checks}
+all_data <- list(sex = sex_data, suicide = suicide_data, fpl = fpl_data)
+sapply(all_data, function(d) sum(is.na(d)))                       # missing values
+sapply(all_data, function(d) all(d$ci_low <= d$percentage & d$percentage <= d$ci_high))
+sapply(all_data, function(d) all(d$number_thousands > 0))
+```
+
+Another check: `number / percentage` implies the size of the population behind
+each percentage. For one age group and sex this should agree across SUD, MDE and
+co-occurring, up to rounding.
+
+```{r implied-pop}
+implied_population(sex_data) %>%
+  select(age_group, sex, outcome, number_thousands, percentage,
+         pop_low, pop_high, ranges_overlap, gap_pct) %>%
+  mutate(across(c(pop_low, pop_high, gap_pct), ~ round(.x, 1))) %>%
+  kable()
+```
+
+The adult bases agree. For adolescents the feasible ranges do **not** overlap
+(by about 2-4%), so the outcomes seem to use slightly different analysis
+populations. The short report does not explain this, so we keep the published
+values as they are and note it as a limitation.
+
+## 4. Save the cleaned environment
+
+```{r save}
+save(sex_data, suicide_data, fpl_data, file = "12_DataSaving.RData")
+```
