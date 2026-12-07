@@ -1,0 +1,43 @@
+---
+title: "41 - Analysis checks and figures"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+source("00_requirements.R")
+source("01_funct_Inference.R")
+source("02_funct_Plots.R")
+load("22_DataSaving.RData")
+dir.create("figures", showWarnings = FALSE)
+```
+
+## 1. Does the log-odds approximation matter?
+
+We compare the log-odds z-tests with a simple percentage-scale z-test using
+the same CI-derived standard errors. If both agree, the choice of scale does
+not drive the results.
+
+```{r scale-check}
+linear_se <- sex_data %>%
+  mutate(se = (ci_high - ci_low) / (2 * z975)) %>%
+  select(age_group, outcome, sex, percentage, se) %>%
+  pivot_wider(names_from = sex, values_from = c(percentage, se)) %>%
+  mutate(z_linear = (percentage_Female - percentage_Male) / sqrt(se_Female^2 + se_Male^2))
+
+left_join(sex_tests %>% select(age_group, outcome, z_logit = z),
+          linear_se %>% select(age_group, outcome, z_linear),
+          by = c("age_group", "outcome")) %>%
+  kable(digits = 2)
+```
+
+## 2. Figures used in the report
+
+```{r figures}
+fig_forest <- plot_or_forest(sex_tests, "Female:male odds ratios")
+fig_suicide <- plot_suicidality(suicide_data, "Suicidality among females by SUD/MDE status")
+fig_fpl <- plot_fpl(fpl_data, "Co-occurring SUD and MDE by income")
+ggsave("figures/fig_or_forest.png", fig_forest, width = 7, height = 3.5, dpi = 300)
+ggsave("figures/fig_suicidality.png", fig_suicide, width = 7, height = 3.8, dpi = 300)
+ggsave("figures/fig_fpl.png", fig_fpl, width = 7, height = 3.2, dpi = 300)
+```
