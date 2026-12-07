@@ -22,7 +22,7 @@ fmt_ci <- function(x, lo, hi, d = 2) sprintf(paste0("%.", d, "f (%.", d, "f-%.",
 ```
 
 ## Abstract
-
+For our project, we will deep dive into substance disorder rates differing among different demographics. Our data will be focused specifically on the difference between male and females in the United States, and examine which group has the higher probability than the other. Using data from the Substance Abuse and Mental Health Services Administration (SAMHS), we are able to extract and compare patterns that will conclude us to the leading difference between the groups, age. The data showed that adult females had lower substance use disorder odds than adult males, while adolescent females had higher substance use disorder odds than adolescent males. This suggests specialized care should be put forward for adult males or adolescent females when looking for/treating substance abuse.
 
 ## Introduction
 
